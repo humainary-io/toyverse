@@ -1,0 +1,86 @@
+TOY: a 1-D world on a host machine
+  source at x=0, detectors at x=-10 and x=+10, c = 1 cell/tick, seed 1
+
+1. BELL TEST, spacelike separation (CHSH game, 100000 pairs per backend)
+   local bound: win 0.750 (S=2)   quantum: 0.854 (S=2.83)   PR: 1.000 (S=4)
+   'signals' flags a shift in Bob's local statistics above 0.022
+
+   backend how                                win      S   signal   fold bits/pair
+   copy    pass-by-value hidden angle       0.749   1.99    0.003       0.0
+   alias   pass-by-reference singlet        0.854   2.83    0.005      65.0
+   onebit  hidden vectors + 1 fold bit      0.853   2.82    0.007       1.0
+   leaky   alias, deterministic first read  0.854   2.83    0.356      65.0  signals
+   pr75    noisy PR box, bias 0.75          0.877   3.01    0.002       1.0
+   pr      pass-by-reference PR box         1.000   4.00    0.005       1.0
+
+2. STRICT HOST: fold reads forbidden (10000 pairs per run)
+   backend      spacelike      timelike
+   copy         win 0.749     win 0.756
+   alias          blocked     win 0.853
+   onebit         blocked     win 0.850
+   leaky          blocked     win 0.846
+   pr75           blocked     win 0.876
+   pr             blocked     win 1.000
+
+3. INFORMATION CAUSALITY (50000 runs per depth)
+   Alice holds 2^n bits and sends ONE bit. Bob picks a target bit.
+   IC sum = 2^n x (1 - h(success)). Physical theories keep it <= 1.
+
+     n  bits              copy             alias              pr75                pr
+               measured (pred)   measured (pred)   measured (pred)   measured (pred)
+     1     2     0.39 (  0.38)     0.79 (  0.80)     0.91 (  0.91)     2.00!(  2.00)
+     2     4     0.19 (  0.18)     0.76 (  0.75)     0.99 (  0.97)     4.00!(  4.00)
+     3     8     0.09 (  0.09)     0.71 (  0.74)     1.06!(  1.06)     8.00!(  8.00)
+     4    16     0.04 (  0.05)     0.71 (  0.73)     1.20!(  1.18)    16.00!( 16.00)
+     5    32     0.02 (  0.02)     0.73 (  0.73)     1.34!(  1.31)    32.00!( 32.00)
+   ! marks an IC sum above 1: Bob reaches more than the one bit sent
+
+   Extrapolated IC sum at depth n for correlation bias E (CHSH S = 4E):
+     n      E=0.50     E=0.707      E=0.75      E=1.00
+     1        0.38        0.80        0.91        2.00
+     2        0.18        0.75        0.97        4.00
+     4        0.05        0.73        1.18       16.00
+     6        0.01        0.72        1.47       64.00
+     8        0.00        0.72        1.85      256.00
+    10        0.00        0.72        2.34     1024.00
+    12        0.00        0.72        2.97     4096.00
+   Large n: sum ~ (2E^2)^n / (2 ln 2). It stays bounded iff E <= 1/sqrt(2),
+   which is Tsirelson's bound, S <= 2*sqrt(2).
+
+4. ENTANGLEMENT SWAPPING (two pairs, station at x=0, 100000 rounds per row)
+   Alice and Bob measure at tick 6. Sorted: each round read through its herald.
+   station         host reads            raw   sorted   fold bits/round
+   first (tick 5)  through the fold    0.501    0.852             101.0
+   first (tick 5)  light speed only    0.500    0.501               0.0
+   last (tick 16)  through the fold    0.498    0.852               0.0
+   last (tick 16)  light speed only    0.499    0.852               0.0
+
+5. DECOHERENCE AND LOSS (100000 pairs per row)
+   environment coupling        win  predicted
+   0.00                      0.855      0.854
+   0.25                      0.778      0.776
+   0.50                      0.720      0.721
+   1.00                      0.679      0.677
+
+   alias, detector efficiency    every round  predicted  coincidences
+   0.75                                0.716      0.714         0.857
+   0.80                                0.735      0.736         0.853
+   0.85                                0.761      0.761         0.852
+   0.90                                0.789      0.789         0.853
+   1.00                                0.853      0.854         0.853
+   every round beats 0.750 above efficiency 0.828 (Garg and Mermin)
+   selective-loss host: coincidences 0.854, every round 0.676, detection 0.499, fold bits 0.0
+
+6. BELOW THE CEILING (100000 pairs, 50000 protocol runs)
+   Fair outputs that agree on three setting pairs and 75% of the time on the fourth.
+   No quantum state allows it: perfect agreement on three pairs forces the fourth.
+
+   backend   how                              win      S   signal   fold bits/pair
+   lopsided  agrees on 3 pairs, 75% on 1    0.812   2.49    0.006       1.0
+
+   Information causality at depth 1, scored bit by bit: Alice holds 2 bits and sends 1.
+   Bob asks for bit 1: success 1.000   Bob asks for bit 2: success 0.630
+   IC sum = (1 - h(1.000)) + (1 - h(0.630)) = 1.05!
+   An even box with the same S sums to 0.61 at depth 1 and never passes 1.
+
+done in 2.2s

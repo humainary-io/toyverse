@@ -1,0 +1,48 @@
+{
+  "name": "@humainary/toyverse",
+  "version": "0.2.0",
+  "description": "Toyverse: a toy universe on a host machine. Entanglement as aliasing, with an audited heap, a fold, and Bell-test experiments.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/humainary-io/toyverse.git"
+  },
+  "main": "./dist/node/src/index.js",
+  "types": "./dist/node/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/node/src/index.d.ts",
+      "default": "./dist/node/src/index.js"
+    }
+  },
+  "bin": {
+    "toyverse": "./dist/node/src/cli.js"
+  },
+  "files": [
+    "dist/node/src",
+    "dist/browser"
+  ],
+  "scripts": {
+    "build": "npm run build:node && npm run build:browser",
+    "build:node": "tsc -p tsconfig.json",
+    "build:browser": "esbuild src/index.ts --bundle --format=iife --global-name=Toy --target=es2020 --outfile=dist/browser/toy.js",
+    "prepare": "npm run build",
+    "test": "node --test \"dist/node/test/*.test.js\"",
+    "report": "node dist/node/src/cli.js",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^6.0.1",
+    "@types/node": "^22.20.7",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "private": true,
+  "allowScripts": {
+    "esbuild": true
+  }
+}
